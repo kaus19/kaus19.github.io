@@ -1,0 +1,52 @@
+---
+// One shared tooltip for every [data-tip] mark on the page.
+// data-tip lines are separated by "|"; the first line is shown strong.
+---
+
+<div class="chart-tip" role="tooltip" hidden></div>
+
+<script>
+  const tip = document.querySelector<HTMLDivElement>('.chart-tip');
+  if (tip) {
+    const show = (el: Element, x: number, y: number) => {
+      const lines = (el.getAttribute('data-tip') ?? '').split('|');
+      tip.replaceChildren(
+        ...lines.map((line, i) => {
+          const node = document.createElement(i === 0 ? 'strong' : 'span');
+          node.textContent = line;
+          return node;
+        }),
+      );
+      tip.hidden = false;
+      const { width, height } = tip.getBoundingClientRect();
+      const left = Math.min(Math.max(8, x - width / 2), window.innerWidth - width - 8);
+      const top = y - height - 14 < 8 ? y + 18 : y - height - 14;
+      tip.style.transform = `translate(${left}px, ${top}px)`;
+    };
+    const hide = () => { tip.hidden = true; };
+
+    document.querySelectorAll<SVGElement>('[data-tip]').forEach((el) => {
+      el.addEventListener('pointermove', (e) => show(el, e.clientX, e.clientY));
+      el.addEventListener('pointerleave', hide);
+      el.addEventListener('focus', () => {
+        const r = el.getBoundingClientRect();
+        show(el, r.left + r.width / 2, r.top);
+      });
+      el.addEventListener('blur', hide);
+    });
+    window.addEventListener('scroll', hide, { passive: true });
+  }
+</script>
+
+<style>
+  .chart-tip {
+    position: fixed; left: 0; top: 0; z-index: 20; pointer-events: none;
+    display: grid; gap: .1rem; max-width: 16rem;
+    padding: .45rem .65rem; border-radius: 6px;
+    background: var(--fg); color: var(--bg);
+    font-size: .8rem; line-height: 1.35; box-shadow: 0 4px 16px rgb(0 0 0 / .15);
+  }
+  .chart-tip[hidden] { display: none; }
+  .chart-tip :global(strong) { font-weight: 650; font-family: var(--font-mono); }
+  .chart-tip :global(span) { opacity: .8; }
+</style>

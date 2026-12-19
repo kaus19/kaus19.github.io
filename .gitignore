@@ -1,10 +1,20 @@
-_site
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs / env
+npm-debug.log*
+.env
+.env.*
+
+# OS / editor
 .DS_Store
-.jekyll
-.jekyll-metadata
-.bundle
-.sass-cache
-Gemfile
-Gemfile.lock
-node_modules
-package.json
+.vscode/
+mcp.json
+
+# Strava exports (raw data stays local)
+*.csv
+strava-export/

@@ -1,0 +1,35 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { SITE } from '../consts';
+
+const nav = [
+  { href: '/writing', label: 'Writing' },
+  { href: '/about', label: 'About' },
+  { href: '/life', label: 'Life' },
+];
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+
+<header>
+  <div class="container bar">
+    <a href="/" class="brand">{SITE.name}</a>
+    <nav aria-label="Main">
+      {nav.map(({ href, label }) => (
+        <a href={href} aria-current={isActive(href) ? 'page' : undefined}>{label}</a>
+      ))}
+      <ThemeToggle />
+    </nav>
+  </div>
+</header>
+
+<style>
+  header { border-bottom: 1px solid var(--faint); }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 4rem; gap: 1rem; }
+  .brand { font-weight: 650; text-decoration: none; letter-spacing: -0.01em; }
+  nav { display: flex; align-items: center; gap: 1.25rem; font-size: .93rem; }
+  nav a { text-decoration: none; color: var(--muted); }
+  nav a:hover, nav a[aria-current='page'] { color: var(--fg); }
+  nav a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; text-decoration-thickness: 2px; }
+  @media (max-width: 420px) { nav { gap: .9rem; } .brand { font-size: .95rem; } }
+</style>

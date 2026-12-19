@@ -1,0 +1,110 @@
+---
+// Races over time, one lane per distance. Finish times are labelled on every
+// point (few points, and the time is the point of the chart); personal bests
+// are filled with the highlight colour and marked "PB". Rendered at two widths
+// so text stays legible on phones.
+import { races, isPersonalBest, formatPace, type RaceCategory } from '../../data/races';
+
+const lanes: { label: string; cats: RaceCategory[] }[] = [
+  { label: 'Marathon', cats: ['Marathon'] },
+  { label: '30K', cats: ['30K'] },
+  { label: 'Half', cats: ['Half'] },
+  { label: '5K & relay', cats: ['5K', 'Relay leg'] },
+];
+
+const t = (d: string) => new Date(`${d}T00:00:00+09:00`).getTime();
+const dates = races.map((r) => r.date).sort();
+const firstYear = Number(dates[0].slice(0, 4));
+const lastYear = Number(dates[dates.length - 1].slice(0, 4));
+const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
+const longDate = (d: string) => new Date(`${d}T00:00:00+09:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Asia/Tokyo' });
+
+function layout(W: number, LEFT: number) {
+  const RIGHT = 16, TOP = 6, LANE = 66, AXIS = 26;
+  const H = TOP + lanes.length * LANE + AXIS;
+  const x0 = t(`${firstYear}-01-01`), x1 = t(`${lastYear + 1}-01-01`);
+  const x = (d: string) => LEFT + ((t(d) - x0) / (x1 - x0)) * (W - LEFT - RIGHT);
+  const laneY = (i: number) => TOP + i * LANE + LANE / 2;
+  const points = lanes.flatMap((lane, li) =>
+    races
+      .filter((r) => lane.cats.includes(r.category))
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((r, i) => ({
+        r, cx: x(r.date), cy: laneY(li), above: i % 2 === 0, pb: isPersonalBest(r),
+        tip: [
+          r.time,
+          r.name,
+          `${longDate(r.date)} · ${r.category === 'Relay leg' ? `${r.km} km leg` : r.category} · ${formatPace(r)}`,
+          r.source === 'official' ? 'Official time' : 'Strava time',
+        ].join('|'),
+      })),
+  );
+  const halfLine = points.filter((p) => p.r.category === 'Half').map((p) => `${p.cx},${p.cy}`).join(' ');
+  return { W, H, LEFT, RIGHT, TOP, AXIS, x, laneY, points, halfLine };
+}
+const variants = [
+  { cls: 'wide', ...layout(680, 92) },
+  { cls: 'narrow', ...layout(360, 72) },
+];
+---
+
+<figure class="chart not-prose">
+  <figcaption>
+    <span class="title">Race results over time</span>
+    <span class="legend" aria-hidden="true">
+      <span><i class="dot pb"></i>Personal best</span>
+      <span><i class="dot"></i>Race</span>
+    </span>
+  </figcaption>
+  {variants.map((v) => (
+    <svg class={v.cls} viewBox={`0 0 ${v.W} ${v.H}`} role="img" aria-label="Race finish times over time by distance. The full list is in the race log table below.">
+      {years.map((y) => (
+        <g>
+          <line class="grid" x1={v.x(`${y}-01-01`)} x2={v.x(`${y}-01-01`)} y1={v.TOP} y2={v.H - v.AXIS} />
+          <text class="axis" x={(v.x(`${y}-01-01`) + v.x(`${y + 1}-01-01`)) / 2} y={v.H - 8} text-anchor="middle">{y}</text>
+        </g>
+      ))}
+      <line class="grid" x1={v.W - v.RIGHT} x2={v.W - v.RIGHT} y1={v.TOP} y2={v.H - v.AXIS} />
+      {lanes.map((lane, i) => (
+        <g>
+          <line class="lane" x1={v.LEFT} x2={v.W - v.RIGHT} y1={v.laneY(i)} y2={v.laneY(i)} />
+          <text class="lane-label" x={0} y={v.laneY(i) + 4}>{lane.label}</text>
+        </g>
+      ))}
+      {v.halfLine && <polyline class="trend" points={v.halfLine} />}
+      {v.points.map((p) => (
+        <g>
+          <circle class:list={['mark', { pb: p.pb }]} cx={p.cx} cy={p.cy} r="6" />
+          <text class="value" x={p.cx} y={p.above ? p.cy - 13 : p.cy + 22} text-anchor="middle">
+            {p.r.time}{p.pb && <tspan class="pb-tag" dx="3">PB</tspan>}
+          </text>
+          <circle class="hit" cx={p.cx} cy={p.cy} r="16" tabindex="0" data-tip={p.tip} aria-label={p.tip.replaceAll('|', ', ')} />
+        </g>
+      ))}
+    </svg>
+  ))}
+</figure>
+
+<style>
+  .chart { margin: 0 0 2.5rem; }
+  figcaption { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: .75rem; }
+  .title { font-weight: 600; font-size: .95rem; }
+  .legend { display: flex; gap: 1rem; font-size: .8rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bar); display: inline-block; }
+  .dot.pb { background: var(--chart-accent); }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .narrow { display: none; }
+  @media (max-width: 560px) { .wide { display: none; } .narrow { display: block; } }
+  .grid { stroke: var(--faint); stroke-width: 1; }
+  .lane { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 2 4; }
+  .axis, .lane-label { fill: var(--muted); font-size: 12px; font-family: var(--font-sans); }
+  .lane-label { fill: var(--fg); font-weight: 550; }
+  .trend { fill: none; stroke: var(--muted); stroke-width: 2; stroke-opacity: .45; stroke-linejoin: round; }
+  .mark { fill: var(--bar); stroke: var(--bg); stroke-width: 2; }
+  .mark.pb { fill: var(--chart-accent); }
+  .value { fill: var(--fg); font-size: 12px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .pb-tag { fill: var(--muted); font-weight: 700; font-size: 10px; font-family: var(--font-sans); }
+  .hit { fill: transparent; outline: none; }
+  .hit:focus-visible { stroke: var(--chart-accent); stroke-width: 2; }
+</style>

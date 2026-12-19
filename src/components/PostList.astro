@@ -1,0 +1,39 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../utils';
+
+interface Props {
+  posts: CollectionEntry<'writing' | 'life'>[];
+  base: '/writing' | '/life';
+  showDescription?: boolean;
+}
+const { posts, base, showDescription = true } = Astro.props;
+---
+
+{posts.length === 0 ? (
+  <p class="muted">Nothing here yet — check back soon.</p>
+) : (
+  <ul class="list">
+    {posts.map((post) => (
+      <li>
+        <time class="mono muted" datetime={post.data.date.toISOString()}>{formatDate(post.data.date, 'short')}</time>
+        <div>
+          <a href={`${base}/${post.id}`} class="title">{post.data.title}</a>
+          {post.data.draft && <span class="tag draft">draft</span>}
+          {showDescription && <p class="muted desc">{post.data.description}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .list { list-style: none; padding: 0; margin: 0; }
+  li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--faint); margin: 0; }
+  li:last-child { border-bottom: 0; }
+  time { padding-top: .2rem; }
+  .title { font-weight: 560; text-decoration: none; }
+  .tag { margin-left: .5rem; }
+  .desc { margin: .2rem 0 0; font-size: .92rem; }
+  @media (max-width: 560px) { li { grid-template-columns: 1fr; gap: .15rem; } }
+</style>

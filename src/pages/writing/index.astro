@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../utils';
+
+const posts = await getPosts('writing');
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+---
+
+<Base title="Writing" description="Notes on GenAI, distributed systems, data engineering and backend development.">
+  <h1>Writing</h1>
+  <p class="muted lead">Notes on GenAI, distributed systems, data and backend engineering: things I've built, broken and learned.</p>
+  {tags.length > 0 && (
+    <ul class="tags filter">{tags.map((t) => <li><a class="tag" href={`/writing/tags/${t}`}>{t}</a></li>)}</ul>
+  )}
+  <PostList posts={posts} base="/writing" />
+</Base>
+
+<style>
+  .lead { margin-bottom: 1.25rem; }
+  .filter { margin-bottom: 2rem; }
+</style>

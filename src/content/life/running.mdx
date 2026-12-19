@@ -1,0 +1,66 @@
+---
+title: Run, run & be free
+description: How watching a half marathon in Chiba got me into running. Every race since, from a first half in 2023 to the Osaka Marathon, plus the training behind them.
+date: 2023-06-01
+updated: 2026-12-19
+tags: [running]
+---
+import { Image } from 'astro:assets';
+import RunningSummary from '../../components/running/RunningSummary.astro';
+import RaceTimeline from '../../components/running/RaceTimeline.astro';
+import MonthlyDistance from '../../components/running/MonthlyDistance.astro';
+import ChartTooltip from '../../components/running/ChartTooltip.astro';
+import RaceLog from '../../components/RaceLog.astro';
+import showaKinen from '../../assets/running-showa-kinen.jpg';
+
+Around November 2022 I went to cheer for a friend running a half marathon in Chiba. It was the first time I'd watched a race, and the faces at the finish stayed with me: tired, cheerful, young and old alike.
+
+I started running soon after, signed up for my first race in early March 2023, and talked a few friends into joining me. Here's everything since.
+
+<RunningSummary />
+
+## Races
+
+<RaceTimeline />
+
+The half marathon tells the story best: 2:16:39 at Miura in March 2023, then under two hours at Komatsugawa a year later.
+
+## Training
+
+<MonthlyDistance />
+
+The biggest months came before the Osaka Marathon: 107 km in November 2024 and 105 km in January 2025.
+
+## Race log
+
+<RaceLog />
+
+## Race notes
+
+### Osaka Marathon — Feb 24, 2025
+
+My first marathon, finished in **4:46:52** (6:48/km). The build-up was the longest training block I've done, including a 25 km Disneyland run and a 35 km long run a month before race day, where I almost gave up in the middle, only to break the 30 km barrier.
+
+### Komatsugawa Half Marathon — Apr 6, 2024
+
+My first sub-2-hour half: **1:59:10**, more than 17 minutes faster than my first half marathon a year earlier.
+
+### Tamagawa Half Marathon, New Year Edition — Jan 21, 2024
+
+**2:05:54** in the rain. The last 5 km were tough.
+
+### Tokyo 30K Fall Tournament — Oct 7, 2023
+
+Horikiri Waterside Park, Arakawa riverbed (Katsushika). Honestly, it was tough, but I conquered 30 km. I tagged along with a 4:30-marathon pace group and held on for 20 km at a 6:20/km average, which felt extraordinary at the time. Finished in **3h 24m**.
+
+### Marathon Festival, Showa Kinen Park — Jun 17, 2023
+
+My second half marathon: four laps around the park in extremely sunny, humid conditions. Finished in **2:19:35**.
+
+<Image src={showaKinen} alt="Me and a friend holding finisher certificates at the Showa Kinen Park marathon festival" width={1360} widths={[680, 1360]} sizes="(max-width: 720px) 100vw, 680px" />
+
+### Miura International Marathon — Mar 5, 2023
+
+My first half marathon! Cool, windy weather and a gorgeous course along the coast with the sea stretching out beside us. Finished in **2:16:39**.
+
+<ChartTooltip />

@@ -1,0 +1,64 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import { Image } from 'astro:assets';
+import Base from './Base.astro';
+import { formatDate, readingTime } from '../utils';
+
+interface Props {
+  entry: CollectionEntry<'writing' | 'life'>;
+  headings: MarkdownHeading[];
+  section: { href: string; label: string };
+}
+const { entry, headings, section } = Astro.props;
+const { title, description, date, updated, tags, draft, cover, coverAlt } = entry.data;
+const toc = headings.filter((h) => h.depth === 2);
+const tagBase = section.href === '/writing' ? '/writing/tags' : null;
+---
+
+<Base title={title} description={description} type="article" date={date}>
+  <article>
+    <a href={section.href} class="back mono">← {section.label}</a>
+    <header>
+      <h1>{title}</h1>
+      <p class="meta mono muted">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{readingTime(entry.body)}</span>
+        {updated && <><span aria-hidden="true">·</span><span>Updated {formatDate(updated)}</span></>}
+      </p>
+      {(tags.length > 0 || draft) && (
+        <ul class="tags">
+          {draft && <li><span class="tag draft">draft</span></li>}
+          {tags.map((t) => <li>{tagBase ? <a class="tag" href={`${tagBase}/${t}`}>{t}</a> : <span class="tag">{t}</span>}</li>)}
+        </ul>
+      )}
+    </header>
+
+    {cover && <Image src={cover} alt={coverAlt ?? ''} class="cover" widths={[680, 1360]} sizes="(max-width: 720px) 100vw, 680px" />}
+
+    {toc.length >= 3 && (
+      <nav class="toc" aria-label="Table of contents">
+        <p class="eyebrow">On this page</p>
+        <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </nav>
+    )}
+
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .back { display: inline-block; color: var(--muted); text-decoration: none; margin-bottom: 2rem; }
+  .back:hover { color: var(--accent); }
+  header { margin-bottom: 2.5rem; }
+  h1 { margin-bottom: .6rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+  .cover { width: 100%; margin-bottom: 2.5rem; }
+  .toc { border: 1px solid var(--faint); border-radius: 8px; padding: 1rem 1.25rem .5rem; margin-bottom: 2.5rem; font-size: .92rem; }
+  .toc .eyebrow { margin-bottom: .5rem; }
+  .toc a { text-decoration: none; color: var(--muted); }
+  .toc a:hover { color: var(--accent); }
+</style>

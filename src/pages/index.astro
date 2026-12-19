@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import avatar from '../assets/kaustubh.jpg';
+import { SITE } from '../consts';
+import { experience } from '../data/experience';
+import { getPosts } from '../utils';
+
+const writing = (await getPosts('writing')).slice(0, 4);
+const life = (await getPosts('life')).slice(0, 4);
+const current = experience[0];
+const focus = experience.flatMap((r) => r.projects ?? []).slice(0, 4);
+---
+
+<Base>
+  <section class="intro">
+    <Image src={avatar} alt="Portrait of Kaustubh Maloo" width={88} height={88} densities={[1, 2]} class="avatar" loading="eager" />
+    <h1>Hi, I'm Kaustubh.</h1>
+    <p class="lead">{SITE.tagline}</p>
+    <p class="muted">
+      Currently Senior Consultant at <a href={current.url}>Fujitsu Uvance</a>, previously five years at
+      Accenture Japan. I studied Mathematics and Computing at IIT Kharagpur. Off the keyboard I'm usually
+      training for the next race.
+    </p>
+    <p class="cta"><a href="/about">More about me →</a></p>
+  </section>
+
+  <section class="section">
+    <p class="eyebrow">Recent work</p>
+    <ul class="focus">
+      {focus.map((p) => (
+        <li>
+          <h3>{p.url ? <a href={p.url}>{p.name} ↗</a> : p.name}</h3>
+          <p class="muted">{p.summary}</p>
+          <ul class="tags">{p.stack.slice(0, 4).map((s) => <li><span class="tag">{s}</span></li>)}</ul>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <p class="eyebrow">Writing</p>
+      <a href="/writing">All posts →</a>
+    </div>
+    <PostList posts={writing} base="/writing" />
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <p class="eyebrow">Off the keyboard</p>
+      <a href="/life">Life in Japan →</a>
+    </div>
+    <PostList posts={life} base="/life" showDescription={false} />
+  </section>
+</Base>
+
+<style>
+  .avatar { border-radius: 50%; margin-bottom: 1.5rem; display: block; }
+  h1 { font-size: 2.3rem; margin-bottom: .75rem; }
+  .lead { font-size: 1.2rem; line-height: 1.5; margin-bottom: 1rem; letter-spacing: -0.01em; }
+  .cta a { color: var(--accent); text-decoration: none; font-weight: 550; }
+  .focus { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; }
+  .focus > li { margin: 0; padding: 1rem 1.1rem; border: 1px solid var(--faint); border-radius: 10px; }
+  .focus h3 { margin: 0 0 .25rem; font-size: 1rem; }
+  .focus h3 a { text-decoration: none; }
+  .focus p { margin: 0 0 .7rem; font-size: .92rem; }
+  @media (max-width: 560px) { h1 { font-size: 1.9rem; } }
+</style>

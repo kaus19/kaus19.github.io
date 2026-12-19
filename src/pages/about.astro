@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import { experience, skills, education, publications, certifications } from '../data/experience';
+import { LINKS } from '../consts';
+---
+
+<Base title="About" description="Experience, skills and publications of Kaustubh Maloo, software engineer in Tokyo.">
+  <h1>About</h1>
+  <div class="prose">
+    <p>
+      I'm an AI-focused software engineer in Tokyo with five years of experience designing and deploying scalable
+      AI solutions on the cloud. I'm currently a Senior Consultant at <a href="https://www.fujitsu.com/global/uvance/">Fujitsu Uvance</a>,
+      driving AI innovation for global clients, and co-founder of <a href="https://ryoko.life">Ryoko Life</a>, an AI travel planner.
+    </p>
+    <p>
+      Before that I spent five years at <a href="https://www.accenture.com/jp-ja">Accenture Japan</a>, growing from Analyst to
+      Data Architecture Specialist. I built Generative AI workloads with Python and OpenAI APIs, RAG systems, and
+      real-time microservices in Go and Java on Kubernetes and AWS, across e-commerce, banking and healthcare projects.
+    </p>
+    <p>
+      I hold an Integrated Master's in Mathematics and Computing from <a href={education.url}>IIT Kharagpur</a>. Outside work
+      I run races around Japan, volunteer, and write about <a href="/life">life here</a>.
+    </p>
+    <p class="links">
+      {LINKS.map((l, i) => <>{i > 0 && ' · '}<a href={l.href} rel="me noopener" target="_blank">{l.label}</a></>)}
+    </p>
+  </div>
+
+  <section class="section">
+    <p class="eyebrow">Experience</p>
+    <ol class="timeline">
+      {experience.map((role) => (
+        <li>
+          <div class="role-head">
+            <h2>{role.url ? <a href={role.url}>{role.company}</a> : role.company}</h2>
+            <span class="mono muted">{role.start} – {role.end}</span>
+          </div>
+          {role.positions ? (
+            <>
+              <p class="muted role-sub">{role.location}</p>
+              <ol class="positions">
+                {role.positions.map((p) => (
+                  <li><span>{p.title}</span><span class="mono muted">{p.start} – {p.end}</span></li>
+                ))}
+              </ol>
+            </>
+          ) : (
+            <p class="muted role-sub">{role.title} · {role.location}</p>
+          )}
+          {role.note && <p class="muted small">{role.note}</p>}
+
+          {role.projects?.map((p) => (
+            <div class="project">
+              <h3>{p.url ? <a href={p.url}>{p.name}</a> : p.name}</h3>
+              <ul>{p.highlights.map((h) => <li>{h}</li>)}</ul>
+              <ul class="tags">{p.stack.map((s) => <li><span class="tag">{s}</span></li>)}</ul>
+            </div>
+          ))}
+
+          {role.highlights && <ul>{role.highlights.map((h) => <li>{h}</li>)}</ul>}
+          {role.stack && <ul class="tags">{role.stack.map((s) => <li><span class="tag">{s}</span></li>)}</ul>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section">
+    <p class="eyebrow">Skills</p>
+    <dl class="skills">
+      {skills.map((s) => (
+        <>
+          <dt>{s.group}</dt>
+          <dd>{s.items.join(' · ')}</dd>
+        </>
+      ))}
+    </dl>
+  </section>
+
+  <section class="section">
+    <p class="eyebrow">Publication</p>
+    {publications.map((p) => (
+      <div class="pub">
+        <h3><a href={p.url}>{p.title}</a></h3>
+        <p class="mono muted">{p.venue}</p>
+        <p class="muted small">{p.authors}</p>
+        <p>{p.summary}</p>
+      </div>
+    ))}
+  </section>
+
+  <section class="section">
+    <p class="eyebrow">Certifications</p>
+    <ul class="certs">{certifications.map((c) => <li>{c}</li>)}</ul>
+  </section>
+
+  <section class="section">
+    <p class="eyebrow">Education</p>
+    <div class="role-head">
+      <h3 class="edu"><a href={education.url}>{education.school}</a></h3>
+      <span class="mono muted">{education.years}</span>
+    </div>
+    <p class="muted">{education.degree}</p>
+  </section>
+</Base>
+
+<style>
+  .links { font-size: .95rem; }
+  .positions { list-style: none; padding: 0; margin: 0 0 .5rem; border-left: 2px solid var(--accent); padding-left: 1rem; }
+  .positions li { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: .15rem 0; font-size: .95rem; }
+  .positions li:first-child span:first-child { font-weight: 600; }
+  .certs { margin: 0; }
+  .timeline { list-style: none; padding: 0; margin: 0; }
+  .timeline > li { margin: 0 0 2.75rem; }
+  .role-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .role-head h2 { margin: 0; font-size: 1.15rem; }
+  .role-head a, .pub a, .edu a { text-decoration: none; }
+  .role-sub { margin: .15rem 0 .9rem; }
+  .small { font-size: .88rem; }
+  .project { margin: 1.25rem 0 0; padding-left: 1rem; border-left: 2px solid var(--faint); }
+  .project h3 { margin: 0 0 .4rem; font-size: 1rem; }
+  .project h3 a { text-decoration: none; }
+  .project ul:not(.tags), .timeline > li > ul:not(.tags) { margin-bottom: .75rem; }
+  .skills { display: grid; grid-template-columns: 10rem 1fr; gap: .6rem 1rem; margin: 0; }
+  .skills dt { color: var(--muted); font-size: .9rem; }
+  .skills dd { margin: 0; }
+  .pub h3, .edu { margin: 0 0 .3rem; font-size: 1rem; }
+  .pub .mono { margin-bottom: .4rem; }
+  @media (max-width: 560px) { .skills { grid-template-columns: 1fr; gap: .1rem; } .skills dd { margin-bottom: .6rem; } }
+</style>
