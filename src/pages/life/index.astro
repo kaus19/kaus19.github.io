@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../utils';
+
+const posts = await getPosts('life');
+---
+
+<Base title="Life" description="Running, volunteering and practical notes on living in Japan.">
+  <h1>Life</h1>
+  <p class="muted lead">The non-technical side: running races around Japan, volunteering, and practical tips for living here.</p>
+  <PostList posts={posts} base="/life" />
+</Base>
+
+<style>
+  .lead { margin-bottom: 2rem; }
+</style>

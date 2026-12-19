@@ -1,0 +1,21 @@
+---
+import { LINKS, SITE } from '../consts';
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <div class="container row">
+    <span>© {year} {SITE.name} · Tokyo</span>
+    <nav aria-label="Social">
+      {LINKS.map(({ label, href }) => <a href={href} rel="me noopener" target="_blank">{label}</a>)}
+      <a href="/rss.xml">RSS</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  footer { border-top: 1px solid var(--faint); padding: 1.75rem 0; font-size: .85rem; color: var(--muted); }
+  .row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+  nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+  a { text-decoration: none; }
+</style>

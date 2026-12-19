@@ -1,0 +1,145 @@
+---
+// Monthly running distance. Months that include a race are highlighted, and the
+// half-marathon and marathon PBs are annotated.
+import stats from '../../data/running-stats.json';
+import { races, isPersonalBest } from '../../data/races';
+
+const months = stats.monthly;
+const raceMonths = new Map<string, string[]>();
+for (const r of races) {
+  const k = r.date.slice(0, 7);
+  raceMonths.set(k, [...(raceMonths.get(k) ?? []), r.name]);
+}
+const notes = new Map(
+  races
+    .filter((r) => (r.category === 'Half' || r.category === 'Marathon') && isPersonalBest(r))
+    .map((r) => [r.date.slice(0, 7), r.category === 'Marathon' ? r.name : `Half PB ${r.time}`]),
+);
+
+const maxKm = Math.max(...months.map((m) => m.km));
+const tickStep = maxKm > 150 ? 50 : 25;
+const yMax = Math.ceil(maxKm / tickStep) * tickStep;
+const ticks = Array.from({ length: yMax / tickStep + 1 }, (_, i) => i * tickStep);
+const noteList = months.map((m, i) => ({ m, i })).filter(({ m }) => notes.has(m.month));
+
+function layout(W: number, LEFT: number) {
+  const H = 220, RIGHT = 8, TOP = 44, BOTTOM = 24;
+  const step = (W - LEFT - RIGHT) / months.length;
+  const gap = step > 6 ? 2 : 1; // surface gap between bars
+  const barW = Math.max(1.5, step - gap);
+  const y = (km: number) => TOP + (1 - km / yMax) * (H - TOP - BOTTOM);
+  const base = y(0);
+  const r = Math.min(3, barW / 2);
+  const bar = (i: number, km: number) => {
+    const x = LEFT + i * step + gap / 2, top = y(km);
+    if (base - top < r) return `M${x},${base}V${top}H${x + barW}V${base}Z`;
+    return `M${x},${base}V${top + r}Q${x},${top} ${x + r},${top}H${x + barW - r}Q${x + barW},${top} ${x + barW},${top + r}V${base}Z`;
+  };
+  const cx = (i: number) => LEFT + i * step + step / 2;
+  // Annotations sit above the plot on alternating rows, with a leader line to the bar.
+  const anns = noteList.map(({ m, i }, k) => ({ text: notes.get(m.month)!, x: cx(i), ty: 12 + (k % 2) * 15, top: y(m.km) }));
+  return { W, H, LEFT, RIGHT, TOP, step, y, base, bar, anns };
+}
+const variants = [
+  { cls: 'wide', ...layout(680, 44) },
+  { cls: 'narrow', ...layout(360, 40) },
+];
+const label = (k: string) => new Date(`${k}-01T00:00:00+09:00`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'Asia/Tokyo' });
+const fmtKm = (km: number) => (km >= 10 ? Math.round(km) : km.toFixed(1)).toString();
+
+const byYear = new Map<number, (number | null)[]>();
+for (const m of months) {
+  const [yy, mm] = m.month.split('-').map(Number);
+  const row = byYear.get(yy) ?? Array(12).fill(null);
+  row[mm - 1] = m.km;
+  byYear.set(yy, row);
+}
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+---
+
+<figure class="chart not-prose">
+  <figcaption>
+    <span class="title">Distance per month</span>
+    <span class="legend" aria-hidden="true">
+      <span><i class="sw race"></i>Month with a race</span>
+      <span><i class="sw"></i>Training</span>
+    </span>
+  </figcaption>
+  {variants.map((v) => (
+    <svg class={v.cls} viewBox={`0 0 ${v.W} ${v.H}`} role="img" aria-label={`Monthly running distance from ${label(months[0].month)} to ${label(months[months.length - 1].month)}, peaking at ${Math.round(maxKm)} km. A table follows.`}>
+      {ticks.map((t) => (
+        <g>
+          <line class="grid" x1={v.LEFT} x2={v.W - v.RIGHT} y1={v.y(t)} y2={v.y(t)} />
+          <text class="axis" x={v.LEFT - 6} y={v.y(t) + 4} text-anchor="end">{t === 0 ? '0' : v.cls === 'wide' ? `${t} km` : t}</text>
+        </g>
+      ))}
+      {months.map((m, i) => (
+        <g>
+          {m.km > 0 && <path class:list={['bar', { race: raceMonths.has(m.month) }]} d={v.bar(i, m.km)} />}
+          {(m.month.endsWith('-01') || i === 0) && (
+            <text class="axis" x={v.LEFT + i * v.step} y={v.H - 6}>{m.month.slice(0, 4)}</text>
+          )}
+        </g>
+      ))}
+      {v.anns.map((a) => (
+        <g>
+          <line class="leader" x1={a.x} x2={a.x} y1={a.ty + 4} y2={a.top - 3} />
+          <text class="note" x={a.x} y={a.ty} text-anchor="middle">{a.text}</text>
+        </g>
+      ))}
+      <line class="baseline" x1={v.LEFT} x2={v.W - v.RIGHT} y1={v.base} y2={v.base} />
+      {months.map((m, i) => (
+        <rect
+          class="hit" x={v.LEFT + i * v.step} y={v.TOP} width={v.step} height={v.base - v.TOP} tabindex="0"
+          data-tip={[`${fmtKm(m.km)} km`, `${label(m.month)} · ${m.runs} run${m.runs === 1 ? '' : 's'}`, ...(raceMonths.get(m.month) ?? [])].join('|')}
+          aria-label={`${label(m.month)}: ${fmtKm(m.km)} km`}
+        />
+      ))}
+    </svg>
+  ))}
+  <details>
+    <summary>Show as a table</summary>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Year</th>{MONTH_NAMES.map((n) => <th class="num">{n}</th>)}<th class="num">Total</th></tr></thead>
+        <tbody>
+          {[...byYear].map(([yy, row]) => (
+            <tr>
+              <td>{yy}</td>
+              {row.map((v) => <td class="num">{v === null ? '' : fmtKm(v)}</td>)}
+              <td class="num"><strong>{Math.round(row.reduce<number>((s, v) => s + (v ?? 0), 0))}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>
+
+<style>
+  .chart { margin: 0 0 2.5rem; }
+  figcaption { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: .75rem; }
+  .title { font-weight: 600; font-size: .95rem; }
+  .legend { display: flex; gap: 1rem; font-size: .8rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .sw { width: 10px; height: 10px; border-radius: 2px; background: var(--bar); display: inline-block; }
+  .sw.race { background: var(--chart-accent); }
+  .scroll { overflow-x: auto; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .narrow { display: none; }
+  @media (max-width: 560px) { .wide { display: none; } .narrow { display: block; } }
+  .grid { stroke: var(--faint); stroke-width: 1; }
+  .baseline { stroke: var(--muted); stroke-width: 1; }
+  .axis { fill: var(--muted); font-size: 11px; font-family: var(--font-sans); }
+  .note { fill: var(--fg); font-size: 11px; font-weight: 600; font-family: var(--font-sans); }
+  .leader { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
+  .bar { fill: var(--bar); }
+  .bar.race { fill: var(--chart-accent); }
+  .hit { fill: transparent; outline: none; }
+  .hit:hover, .hit:focus-visible { fill: color-mix(in srgb, var(--fg) 7%, transparent); }
+  details { margin-top: .75rem; font-size: .85rem; }
+  summary { cursor: pointer; color: var(--muted); }
+  summary:hover { color: var(--accent); }
+  table { margin-top: .75rem; font-size: .78rem; }
+  th, td { padding: .35rem .4rem; }
+</style>

@@ -1,0 +1,45 @@
+---
+import { races, formatPace, isPersonalBest } from '../data/races';
+const distance = (r: (typeof races)[number]) => (r.category === 'Relay leg' ? `${r.km} km leg` : r.category);
+---
+
+<div class="wrap not-prose">
+  <table>
+    <thead>
+      <tr><th>Date</th><th>Race</th><th class="dist">Distance</th><th class="num">Time</th><th class="num pace">Pace</th></tr>
+    </thead>
+    <tbody>
+      {races.map((r) => (
+        <tr>
+          <td class="mono">{r.date}</td>
+          <td>
+            {r.name}{isPersonalBest(r) && <span class="pb">PB</span>}
+            <span class:list={['sub muted small', { 'mobile-only': !(r.location || r.note) }]}><span class="dist-inline">{distance(r)}{(r.location || r.note) && ' · '}</span>{[r.location, r.note].filter(Boolean).join(' · ')}</span>
+          </td>
+          <td class="dist">{distance(r)}</td>
+          <td class="num">{r.time}{r.source === 'strava' && <sup title="Strava time">†</sup>}</td>
+          <td class="num muted pace">{formatPace(r)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="muted small">† Time recorded on Strava; others are official results.</p>
+</div>
+
+<style>
+  .wrap { overflow-x: auto; margin-bottom: 2rem; }
+  .small { font-size: .8rem; }
+  td { vertical-align: top; }
+  td.mono { white-space: nowrap; font-size: .78rem; }
+  td.num { white-space: nowrap; }
+  sup { color: var(--muted); margin-left: 1px; }
+  .sub { display: block; }
+  .dist-inline, .mobile-only { display: none; }
+  @media (max-width: 560px) {
+    .pace, .dist { display: none; }
+    .dist-inline { display: inline; }
+    .mobile-only { display: block; }
+    th, td { padding: .5rem .35rem; }
+  }
+  .pb { margin-left: .4rem; font-size: .68rem; font-weight: 700; color: var(--accent); border: 1px solid currentColor; border-radius: 4px; padding: 0 .25rem; vertical-align: 1px; }
+</style>
